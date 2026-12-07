@@ -237,6 +237,8 @@ class PropPool:
         self.propCache = []
         self.propStrings = {}
         self.propTypes = {}
+        self.propAnimNames = {}
+        self.propVariants = {}
         self.maxPoolSize = base.config.GetInt('prop-pool-size', 8)
         for p in Props:
             phase = p[0]
@@ -296,44 +298,63 @@ class PropPool:
     def getPath(self, phase, model):
         return 'phase_%s/models/props/%s' % (phase, model)
 
-    def makeVariant(self, name):
-        if name == 'tart':
+    def registerProp(self, name, modelPath, animPath = None, animName = None, variant = None):
+        # Registers an extra prop (e.g. a modded gag) without touching the built-in entries.
+        # animName lets an actor prop keep the anim name the movie code plays;
+        # variant lets it reuse another prop's makeVariant setup.
+        if animPath:
+            self.propTypes[name] = 'actor'
+            self.propStrings[name] = (modelPath, animPath)
+            self.propAnimNames[name] = animName or name
+        else:
+            self.propTypes[name] = 'model'
+            self.propStrings[name] = (modelPath,)
+        if variant:
+            self.propVariants[name] = variant
+
+    def hasProp(self, name):
+        return name in self.propTypes
+
+    def makeVariant(self, name, variant = None):
+        if variant is None:
+            variant = name
+        if variant == 'tart':
             self.props[name].setScale(0.5)
-        elif name == 'fruitpie':
+        elif variant == 'fruitpie':
             self.props[name].setScale(0.75)
-        elif name == 'double-windsor':
+        elif variant == 'double-windsor':
             self.props[name].setScale(1.5)
-        elif name[:6] == 'splat-':
+        elif variant[:6] == 'splat-':
             prop = self.props[name]
-            scale = prop.getScale() * Splats[name[6:]][0]
+            scale = prop.getScale() * Splats[variant[6:]][0]
             prop.setScale(scale)
-            prop.setColor(Splats[name[6:]][1])
-        elif name == 'splash-from-splat':
+            prop.setColor(Splats[variant[6:]][1])
+        elif variant == 'splash-from-splat':
             self.props[name].setColor(0.75, 0.75, 1.0, 1.0)
-        elif name == 'clip-on-tie':
+        elif variant == 'clip-on-tie':
             tie = self.props[name]
             tie.getChild(0).setHpr(23.86, -16.03, 9.18)
-        elif name == 'small-magnet':
+        elif variant == 'small-magnet':
             self.props[name].setScale(0.5)
-        elif name == 'shredder-paper':
+        elif variant == 'shredder-paper':
             paper = self.props[name]
             paper.setPosHpr(2.22, -0.95, 1.16, -48.61, 26.57, -111.51)
             paper.flattenMedium()
-        elif name == 'lips':
+        elif variant == 'lips':
             lips = self.props[name]
             lips.setPos(0, 0, -3.04)
             lips.flattenMedium()
-        elif name == '5dollar':
+        elif variant == '5dollar':
             tex = loader.loadTexture('phase_5/maps/dollar_5.jpg')
             tex.setMinfilter(Texture.FTLinearMipmapLinear)
             tex.setMagfilter(Texture.FTLinear)
             self.props[name].setTexture(tex, 1)
-        elif name == '10dollar':
+        elif variant == '10dollar':
             tex = loader.loadTexture('phase_5/maps/dollar_10.jpg')
             tex.setMinfilter(Texture.FTLinearMipmapLinear)
             tex.setMagfilter(Texture.FTLinear)
             self.props[name].setTexture(tex, 1)
-        elif name == 'dust':
+        elif variant == 'dust':
             bin = 110
             for cloudNum in xrange(1, 12):
                 cloudName = '**/cloud' + str(cloudNum)
@@ -341,38 +362,38 @@ class PropPool:
                 cloud.setBin('fixed', bin)
                 bin -= 10
 
-        elif name == 'kapow':
+        elif variant == 'kapow':
             l = self.props[name].find('**/letters')
             l.setBin('fixed', 20)
             e = self.props[name].find('**/explosion')
             e.setBin('fixed', 10)
-        elif name == 'suit_explosion':
+        elif variant == 'suit_explosion':
             joints = ['**/joint_scale_POW', '**/joint_scale_BLAM', '**/joint_scale_BOOM']
             joint = random.choice(joints)
             self.props[name].find(joint).hide()
             joints.remove(joint)
             joint = random.choice(joints)
             self.props[name].find(joint).hide()
-        elif name == 'quicksand' or name == 'trapdoor':
+        elif variant == 'quicksand' or variant == 'trapdoor':
             p = self.props[name]
             p.setBin('shadow', -5)
             p.setDepthWrite(0)
             p.getChild(0).setPos(0, 0, OTPGlobals.FloorOffset)
-        elif name == 'traintrack' or name == 'traintrack2':
+        elif variant == 'traintrack' or variant == 'traintrack2':
             prop = self.props[name]
             prop.find('**/tunnel3').hide()
             prop.find('**/tunnel2').hide()
             prop.find('**/tracksA').setPos(0, 0, OTPGlobals.FloorOffset)
-        elif name == 'geyser':
+        elif variant == 'geyser':
             p = self.props[name]
             s = SequenceNode('geyser')
             p.findAllMatches('**/Splash*').reparentTo(NodePath(s))
             s.loop(0)
             s.setFrameRate(12)
             p.attachNewNode(s)
-        elif name == 'ship':
+        elif variant == 'ship':
             self.props[name] = self.props[name].find('**/ship_gag')
-        elif name == 'trolley':
+        elif variant == 'trolley':
             self.props[name] = self.props[name].find('**/trolley_car')
 
     def unloadProps(self):
@@ -387,25 +408,26 @@ class PropPool:
         return self.__getPropCopy(name)
 
     def __getPropCopy(self, name):
+        variant = self.propVariants.get(name, name)
         if self.propTypes[name] == 'actor':
             if name not in self.props:
                 prop = Actor.Actor()
                 prop.loadModel(self.propStrings[name][0])
                 animDict = {}
-                animDict[name] = self.propStrings[name][1]
+                animDict[self.propAnimNames.get(name, name)] = self.propStrings[name][1]
                 prop.loadAnims(animDict)
                 prop.setName(name)
                 self.storeProp(name, prop)
-                if name in Variants:
-                    self.makeVariant(name)
+                if variant in Variants:
+                    self.makeVariant(name, variant)
             return Actor.Actor(other=self.props[name])
         else:
             if name not in self.props:
                 prop = loader.loadModel(self.propStrings[name][0])
                 prop.setName(name)
                 self.storeProp(name, prop)
-                if name in Variants:
-                    self.makeVariant(name)
+                if variant in Variants:
+                    self.makeVariant(name, variant)
             return self.props[name].copyTo(hidden)
 
     def storeProp(self, name, prop):

@@ -8,6 +8,7 @@ import MovieUtil
 import MovieCamera
 from direct.directnotify import DirectNotifyGlobal
 import BattleParticles
+import GagMods
 from toontown.toonbase import ToontownGlobals
 from toontown.toonbase import ToontownBattleGlobals
 import random
@@ -226,9 +227,9 @@ def say(statement):
 
 def __getSoundTrack(level, hitSuit, delay, node = None):
     if hitSuit:
-        soundEffect = globalBattleSoundCache.getSound(hitSoundFiles[level])
+        soundEffect = GagMods.getSound(hitSoundFiles[level])
     else:
-        soundEffect = globalBattleSoundCache.getSound(missSoundFiles[level])
+        soundEffect = GagMods.getSound(missSoundFiles[level])
     soundTrack = Sequence()
     if soundEffect:
         soundTrack.append(Wait(delay))
@@ -269,7 +270,7 @@ def __doFlower(squirt, delay, fShowStun):
     toonTrack = Sequence(Func(MovieUtil.showProps, buttons, hands), Func(toon.headsUp, battle, suitPos), ActorInterval(toon, 'pushbutton'), Func(MovieUtil.removeProps, buttons), Func(toon.loop, 'neutral'), Func(toon.setHpr, battle, origHpr))
     tracks.append(toonTrack)
     tracks.append(__getSoundTrack(level, hitSuit, tTotalFlowerToonAnimationTime - 0.4, toon))
-    flower = globalPropPool.getProp('squirting-flower')
+    flower = GagMods.getProp('squirting-flower')
     flower.setScale(1.5, 1.5, 1.5)
     targetPoint = lambda suit = suit: __suitTargetPoint(suit)
 
@@ -338,7 +339,7 @@ def __doWaterGlass(squirt, delay, fShowStun):
     tracks.append(ActorInterval(toon, 'spit'))
     soundTrack = __getSoundTrack(level, hitSuit, 1.7, toon)
     tracks.append(soundTrack)
-    glass = globalPropPool.getProp('glass')
+    glass = GagMods.getProp('glass')
     hands = toon.getRightHands()
     hand_jointpath0 = hands[0].attachNewNode('handJoint0-path')
     hand_jointpath1 = hand_jointpath0.instanceTo(hands[1])
@@ -404,7 +405,7 @@ def __doWaterGun(squirt, delay, fShowStun):
     tracks.append(toonTrack)
     soundTrack = __getSoundTrack(level, hitSuit, 1.8, toon)
     tracks.append(soundTrack)
-    pistol = globalPropPool.getProp('water-gun')
+    pistol = GagMods.getProp('water-gun')
     hands = toon.getRightHands()
     hand_jointpath0 = hands[0].attachNewNode('handJoint0-path')
     hand_jointpath1 = hand_jointpath0.instanceTo(hands[1])
@@ -464,7 +465,7 @@ def __doSeltzerBottle(squirt, delay, fShowStun):
     tracks.append(toonTrack)
     soundTrack = __getSoundTrack(level, hitSuit, tSpray - 0.1, toon)
     tracks.append(soundTrack)
-    bottle = globalPropPool.getProp('bottle')
+    bottle = GagMods.getProp('bottle')
     hands = toon.getRightHands()
     targetPoint = lambda suit = suit: __suitTargetPoint(suit)
 
@@ -528,8 +529,8 @@ def __doFireHose(squirt, delay, fShowStun):
     tracks.append(toonTrack)
     soundTrack = __getSoundTrack(level, hitSuit, tSprayDelay, toon)
     tracks.append(soundTrack)
-    hose = globalPropPool.getProp('firehose')
-    hydrant = globalPropPool.getProp('hydrant')
+    hose = GagMods.getProp('firehose')
+    hydrant = GagMods.getProp('hydrant')
     hose.reparentTo(hydrant)
     (hose.pose('firehose', 2),)
     hydrantNode = toon.attachNewNode('hydrantNode')
@@ -614,7 +615,7 @@ def __doStormCloud(squirt, delay, fShowStun):
     hands = toon.getLeftHands()
     toonTrack = Sequence(Func(MovieUtil.showProps, buttons, hands), Func(toon.headsUp, battle, suitPos), ActorInterval(toon, 'pushbutton'), Func(MovieUtil.removeProps, buttons), Func(toon.loop, 'neutral'), Func(toon.setHpr, battle, origHpr))
     tracks.append(toonTrack)
-    cloud = globalPropPool.getProp('stormcloud')
+    cloud = GagMods.getProp('stormcloud')
     cloud2 = MovieUtil.copyProp(cloud)
     BattleParticles.loadParticles()
     trickleEffect = BattleParticles.createParticleEffect(file='trickleLiquidate')
@@ -695,7 +696,7 @@ def __doGeyser(squirt, delay, fShowStun, uberClone = 0):
         delayTime = random.random()
         tracks.append(Wait(delayTime))
         tracks.append(soundTrack)
-        cloud = globalPropPool.getProp('geyser')
+        cloud = GagMods.getProp('geyser')
         cloud2 = MovieUtil.copyProp(cloud)
         BattleParticles.loadParticles()
         geyserHeight = battle.getH()

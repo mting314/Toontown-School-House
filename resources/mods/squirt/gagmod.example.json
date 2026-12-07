@@ -1,0 +1,18 @@
+{
+  "props": {
+    "water-gun": {
+      "model": "models/my-water-gun",
+      "pos": [0, 0, 0],
+      "hpr": [0, 0, 0],
+      "scale": 1.0
+    },
+    "glass": {
+      "model": "models/my-glass-mod",
+      "anim": "models/my-glass-chan"
+    }
+  },
+  "sounds": {
+    "AA_squirt_flowersquirt.ogg": "audio/my_flower_hit.ogg",
+    "AA_squirt_flowersquirt_miss.ogg": "audio/my_flower_miss.ogg"
+  }
+}
